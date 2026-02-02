@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mudra ❤️</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+:root{
+  --bg1:#ffd6e7;
+  --bg2:#ffeef6;
+  --card:#ffffffcc;
+  --yes:#ff3b7a;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100svh;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(circle at top,var(--bg2),var(--bg1));
+  font-family:system-ui,sans-serif;
+  padding:16px;
+  overflow:hidden;
+}
+
+#confettiCanvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:9999;
+}
+
+.card{
+  width:min(720px,92vw);
+  padding:26px 22px;
+  background:var(--card);
+  backdrop-filter:blur(10px);
+  border-radius:22px;
+  text-align:center;
+  box-shadow:0 18px 60px rgba(0,0,0,.15);
+}
+
+h1{
+  font-size:clamp(26px,4vw,44px);
+  margin:12px 0 20px;
+}
+
+.button-zone{
+  position:relative;
+  width:min(520px,92%);
+  height:180px;
+  margin:0 auto;
+}
+
+button{
+  position:absolute;
+  padding:16px 26px;
+  font-size:18px;
+  font-weight:800;
+  border-radius:999px;
+  border:none;
+  cursor:pointer;
+  box-shadow:0 10px 24px rgba(0,0,0,.14);
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .15s ease;
+}
+
+#yesBtn{
+  left:20%;
+  top:50%;
+  transform:translateY(-50%);
+  background:var(--yes);
+  color:#fff;
+}
+
+#noBtn{
+  left:60%;
+  top:50%;
+  transform:translateY(-50%);
+  background:#e5e7eb;
+}
+
+.hint{
+  margin-top:10px;
+  font-size:13px;
+  opacity:.7;
+}
+
+.result{
+  display:none;
+  margin-top:20px;
+}
+
+.result h2{
+  font-size:clamp(30px,4.5vw,46px);
+}
+</style>
+</head>
+
+<body>
+<canvas id="confettiCanvas"></canvas>
+
+<main class="card">
+  <h1>Mudra, will you be my Valentine?</h1>
+
+  <section class="button-zone" id="zone">
+    <button id="yesBtn">Yes</button>
+    <button id="noBtn">No</button>
+  </section>
+
+  <div class="hint" id="hint">Try tapping “No” 😈</div>
+
+  <section class="result" id="result">
+    <h2>YAY! 🎉</h2>
+    <p>Thank you for choosing me 🤍</p>
+  </section>
+</main>
+
+<script>
+const zone = document.getElementById("zone");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn  = document.getElementById("noBtn");
+const result = document.getElementById("result");
+const hint   = document.getElementById("hint");
+
+/* CONFETTI */
+const confettiCanvas = document.getElementById("confettiCanvas");
+const confettiInstance = confetti.create(confettiCanvas,{resize:true,useWorker:true});
+function fireConfetti(){
+  confettiInstance({particleCount:260,spread:160,startVelocity:55});
+}
+
+/* YES CLICK */
+yesBtn.addEventListener("click",()=>{
+  zone.style.display="none";
+  hint.style.display="none";
+  result.style.display="block";
+  fireConfetti();
+});
+
+/* NO TELEPORT LOGIC (IMPOSSIBLE TAP) */
+function teleportNo(){
+  const z = zone.getBoundingClientRect();
+  const b = noBtn.getBoundingClientRect();
+
+  const left = Math.random()*(z.width - b.width);
+  const top  = Math.random()*(z.height - b.height);
+
+  noBtn.style.left = left + "px";
+  noBtn.style.top  = top  + "px";
+
+  // Make Yes bigger psychologically 😄
+  const scale = Math.min(2, (yesBtn.dataset.s || 1) * 1.08);
+  yesBtn.dataset.s = scale;
+  yesBtn.style.transform = `translateY(-50%) scale(${scale})`;
+}
+
+/* PC */
+noBtn.addEventListener("mousedown",e=>{
+  e.preventDefault();
+  teleportNo();
+});
+
+/* iPhone / Android */
+noBtn.addEventListener("touchstart",e=>{
+  e.preventDefault();
+  teleportNo();
+},{passive:false});
+
+/* Extra safety */
+noBtn.addEventListener("click",e=>e.preventDefault());
+</script>
+
+</body>
+</html>
